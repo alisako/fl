@@ -1,0 +1,37 @@
+# fly.toml - تنظیمات Fly.io
+# مستندات: https://fly.io/docs/reference/configuration/
+
+app = "rvg-gateway"          # ← اینجا نام پروژه‌ات رو بنویس (باید یونیک باشه)
+primary_region = "sin"       # Singapore - نزدیک‌ترین به ایران
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  # SECRET_KEY و ADMIN_PASSWORD رو با دستور زیر ست کن:
+  # fly secrets set SECRET_KEY=your_secret ADMIN_PASSWORD=your_password
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true    # وقتی کسی نیست بخوابه (صرفه‌جویی)
+  auto_start_machines = true   # با اولین request بیدار بشه
+  min_machines_running = 0     # پلن رایگان: 0 ماشین idle
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"   # کوچک‌ترین و رایگان‌ترین
+  memory = "256mb"
+
+# برای WebSocket - timeout بالاتر
+[http_service.concurrency]
+  type = "connections"
+  hard_limit = 500
+  soft_limit = 200
